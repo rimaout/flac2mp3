@@ -67,7 +67,18 @@ def file_thread(file_list, input_dir, output_dir, file_count, theads_count, over
                 future.result()
 
 
+def check_ffmpeg_installed():
+    """
+    Checks if ffmpeg is available in the system PATH.
+    """
+    if shutil.which("ffmpeg") is None:
+        print("Error: FFmpeg is not installed or not in the system PATH.")
+        print("Please install FFmpeg to use this tool, see: Note: `ffmpeg` client must be installed on the machine, see: https://ffmpeg.org/download.html.") 
+        sys.exit(1) # Stop the program immediately
+
 def main():
+    check_ffmpeg_installed() # Check if ffmpeg is installed, otherwise exit
+
     input_path, thread_count, output_path, bitrate, overwrite = cf.collect_args()
     input_path = os.path.abspath(input_path)
     output_path = os.path.abspath(output_path)
