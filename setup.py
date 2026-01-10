@@ -1,7 +1,7 @@
 from setuptools import find_packages, setup
 import os
 
-VERSION = '1.1.0'
+VERSION = '1.1.1'
 DESCRIPTION = 'A Python CLI tool to convert FLAC to MP3'
 
 # Read the contents of your README file
@@ -13,7 +13,7 @@ setup(
     name="flac2mp3-cli",
     version=VERSION,
     packages=find_packages(),
-    install_requires=['alive_progress', 'mutagen', 'pydub'],
+    install_requires=['alive_progress', 'mutagen'],
     entry_points={
         'console_scripts': [
             'flac2mp3=flac2mp3.main:main',
