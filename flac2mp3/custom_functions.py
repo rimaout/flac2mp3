@@ -1,9 +1,7 @@
 
 # Command line arguments
-import argparse, os
+import argparse, os, subprocess
 from mutagen.flac import FLAC   # Metadata
-from pydub import AudioSegment  # Audio processing
-
 
 def collect_args():
     parser = argparse.ArgumentParser(description='This script converts .flac files to .mp3 files, It provides functionality to convert a single FLAC file or all FLAC files within a directory and its subdirectories.')
@@ -100,7 +98,27 @@ def get_metadata(file):
     return tags
 
 
-def flac_mp3(input_file_path, output_file_path):
-    # convert flac file to mp3
-    flac_audio = AudioSegment.from_file(input_file_path, format="flac")
-    flac_audio.export(output_file_path, format="mp3", bitrate="320k", tags=get_metadata(input_file_path))
+def flac_mp3(input_file_path, output_file_path, bitrate):
+    """
+    Converts flac to mp3 using ffmpeg directly via subprocess.
+    Requires ffmpeg to be installed on the system (which pydub required anyway).
+    """
+    # cmd: ffmpeg -i input.flac -ab 320k -map_metadata 0 -id3v2_version 3 output.mp3
+    command = [
+        'ffmpeg',
+        '-y',                  # Overwrite output without asking (logic handled in main)
+        '-v', 'quiet',         # Suppress ffmpeg logs
+        '-i', input_file_path, # Input file
+        '-ab', bitrate,        # Bitrate (e.g., "320k")
+        '-map_metadata', '0',  # Copy metadata from input to output
+        '-id3v2_version', '3', # Ensure MP3 metadata is widely compatible
+        output_file_path
+    ]
+
+    try:
+        subprocess.run(command, check=True)
+    except subprocess.CalledProcessError as e:
+        print(f"Error converting {input_file_path}: {e}")
+    except FileNotFoundError:
+        print("Error: ffmpeg is not installed or not in PATH.")
+        exit(1)
