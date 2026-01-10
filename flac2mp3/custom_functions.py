@@ -23,7 +23,8 @@ def collect_args():
         
     if args.num_threads < 1:
         parser.error("The number of threads must be at least 1")
-    
+   
+    bitrate = '320k'
     if args.bitrate not in (1,2,3,4,5):
         parser.error("Bitrate must be an int between 1 and 5, use flac2mp3 --help for more informations")
     else:
@@ -44,7 +45,7 @@ def collect_args():
     if os.path.isfile(args.output_path):
         parser.error("The output_path %s is not a directory!" % args.output_path)
     
-    return args.input_path, args.num_threads, args.output_path ,bitrate, args.overwrite
+    return args.input_path, args.num_threads, args.output_path, bitrate, args.overwrite
   
     
 def dir_scan(input_dir, overwrite):
@@ -62,7 +63,7 @@ def dir_scan(input_dir, overwrite):
 
         # if file is a directory, call the function recursively
         if os.path.isdir(elem_path):
-            recursive_flac_count, recursive_flac_list, recursive_file_count, recursive_file_list = dir_scan(elem_path)
+            recursive_flac_count, recursive_flac_list, recursive_file_count, recursive_file_list = dir_scan(elem_path, overwrite)
             
             flac_count += recursive_flac_count
             flac_list.extend(recursive_flac_list)

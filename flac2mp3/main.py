@@ -6,12 +6,12 @@ from concurrent.futures import ThreadPoolExecutor # Multithreading
 from alive_progress import alive_bar # Progress bar
 
 
-def single_file_conversion(file_path, output_dir, bar):
+def single_file_conversion(file_path, output_dir, bitrate, bar):
     # convert single file to mp3
     
     if file_path.endswith(".flac"):  # if file is a flac file, convert it to mp3
         output_path = output_dir + "/" + os.path.basename(file_path).replace(".flac", ".mp3")
-        cf.flac_mp3(file_path, output_path)
+        cf.flac_mp3(file_path, output_path, bitrate)
         flac_count, file_count = [1], [0]
         bar()
 
@@ -21,9 +21,9 @@ def single_file_conversion(file_path, output_dir, bar):
 
     return flac_count, file_count
 
-def flac_conversion(input_file_path, output_file_path, flac_count, bar):
+def flac_conversion(input_file_path, output_file_path, bitrate, flac_count, bar):
     # convert flac file to mp3
-    cf.flac_mp3(input_file_path, output_file_path)
+    cf.flac_mp3(input_file_path, output_file_path, bitrate)
     flac_count[0] += 1
     bar()
 
@@ -35,7 +35,7 @@ def file_copy(input_file_path, output_file_path, file_count, bar):
     bar()
 
 
-def flac_thread(flac_list, input_dir, output_dir, flac_count, theads_count, overwrite, bar):
+def flac_thread(flac_list, input_dir, output_dir, bitrate, flac_count, theads_count, overwrite, bar):
         with ThreadPoolExecutor(max_workers=theads_count) as executor:
             futures = []
             for file_path in flac_list:
@@ -45,7 +45,7 @@ def flac_thread(flac_list, input_dir, output_dir, flac_count, theads_count, over
                 
                 if overwrite or not os.path.isfile(output_file_path):
                     # if overwrite is True or file does not exist in output directory, convert file
-                    futures.append(executor.submit(flac_conversion, file_path, output_file_path, flac_count, bar))
+                    futures.append(executor.submit(flac_conversion, file_path, output_file_path, bitrate, flac_count, bar))
             
             for future in futures:
                 future.result()
@@ -75,7 +75,7 @@ def main():
 
     if os.path.isfile(input_path):
         with alive_bar(title="Processing single file:", bar=False, spinner_length=5, receipt=False, elapsed=False, stats=None, monitor=False) as bar:
-            flac_count, file_count = single_file_conversion(input_path, output_path, bar)
+            flac_count, file_count = single_file_conversion(input_path, output_path, bitrate, bar)
 
     else:
         flac_count, file_count = [0], [0]
@@ -84,7 +84,7 @@ def main():
         os.makedirs(output_path, exist_ok=True)
 
         with alive_bar(flac_total, title="Processing flac files:", bar="notes", spinner_length=5, receipt=False, elapsed=False, stats=None) as bar:
-            flac_thread(flac_list, input_path, output_path, flac_count, thread_count, overwrite, bar)
+            flac_thread(flac_list, input_path, output_path, bitrate, flac_count, thread_count, overwrite, bar)
 
         with alive_bar(file_total, title="Coping other files:", bar="smooth", spinner_length=5, receipt=False, elapsed=False, stats=None) as bar:
             file_thread(file_list, input_path, output_path, file_count, thread_count, overwrite, bar)
