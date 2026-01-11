@@ -28,7 +28,7 @@ flac2mp3 <input_path>
 flac2mp3 <input_path> -t <thread_count> -o <output_path> -b <bitrate> -ow
 ```
 
-- `-t <thread_count>` (optional) is the number of threads to use for conversion. If not provided, the program will use a default value.
+- `-t <thread_count>` (optional) is the number of threads to use for conversion. If not provided, the program will use 1 as default value.
 - `-o <output_path>` (optional) is the path to the directory where the converted MP3 files (and copied non-FLAC files) should be saved. If not provided, the program will save the files in a default directory.
 - `-b <bitrate>` (optional) is the bitrare of the mp3 file, from 1 to 5. Default is 5. (1: 96k, 2: 128k, 3: 192k, 4: 255k, 5: 320k)
 - `--overwrite` / `-ow` (optional) is a flag that if enabled overwrites the output file if it already exists. 
