@@ -1,88 +1,92 @@
 # flac2mp3
 
-Python-based CLI audio format converter specifically designed for FLAC to MP3 conversions.
+Python-based CLI audio format converter specifically designed for **FLAC** to **MP3** conversions.
 
+### Features
+ - **Multi-threaded**: Fast conversion using concurrent processing.
+ - **Non-Destructive**: Your original FLAC files and directory structure are never deleted or modified. The program creates a completely new output.
+ - **Recursive**: Converts files in a directory and its subdirectories.
+ - **Smart**: Copies non-FLAC files (images, logs, etc.) to the output directory to preserve album structure.
+ - **Metadata Preserved**: Keeps ID3 tags (Artist, Album, Title, etc.) intact during conversion.
 
 ### Install Package
 ```shell
 pip install flac2mp3-cli
 ```
 
-# Description
+## Prerequisites
 
-This program is a multi-threaded FLAC to MP3 converter. It can convert a single FLAC file, or it can convert multiple FLAC files in a directory. Non-FLAC files in the directory are copied without conversion. The metadata of the original FLAC files is maintained in the converted MP3 files.
+- **FFmpeg**: This tool requires ffmpeg to be installed on your system, see: https://ffmpeg.org/download.html to install guide.
+- **Python** 3.8 or higher is recommended.
 
 ## Usage
 
-To run the program, use the following command:
-
+**Basic Command**:
 ```shell
 flac2mp3 <input_path>
 ```
+**Note:** The <input_path> is strictly read-only. The converter creates a new file or directory for the results.
 
-**Where:** `<input_path>` is the path to the FLAC file or directory of FLAC files to convert.
+| Flag | Argument       | Description                              | Default           |
+| ---- | -------------- | ---------------------------------------- | ----------------- |
+| -t   | thread_count   | Number of threads to use for conversion. | 1                 |
+| -o   | output_path    | Directory to save converted files        | Input path        |
+| -b   | bitrate        | MP3 Quality (1-5). See key below.        | 5 (320k)          |
+| -ow  |                | Overwrite output files if they exist     | False             |
 
-**With Optionals Arguments:** 
+**Bitrate Key**:
+    `1: 96k`,
+    `2: 128k`,
+    `3: 192k`,
+    `4: 255k`,
+    `5: 320k`
 
+## Examples
+
+1. Convert a single file:
+```Shell
+flac2mp3 "/music/Artist/Song.flac"
 ```
-flac2mp3 <input_path> -t <thread_count> -o <output_path> -b <bitrate> -ow
+Creates Song.mp3 in the same folder of the given input file, in this case is saved in `/music/Artist/Song.mp3`. The original FLAC remains untouched.
+
+2. Convert a directory with 4 threads:
+```Shell
+flac2mp3 "/music/MyAlbum" -t 4
+```
+The output is saved in "/music/MyAlbum_converted"
+
+3. Convert to a specific output folder with 192k bitrate:
+```Shell
+flac2mp3 "/music/MyAlbum" -o "/mp3_collection/MyAlbum" -b 3
 ```
 
-- `-t <thread_count>` (optional) is the number of threads to use for conversion. If not provided, the program will use 1 as default value.
-- `-o <output_path>` (optional) is the path to the directory where the converted MP3 files (and copied non-FLAC files) should be saved. If not provided, the program will save the files in a default directory.
-- `-b <bitrate>` (optional) is the bitrare of the mp3 file, from 1 to 5. Default is 5. (1: 96k, 2: 128k, 3: 192k, 4: 255k, 5: 320k)
-- `--overwrite` / `-ow` (optional) is a flag that if enabled overwrites the output file if it already exists. 
+## Development / Build from Source
 
-### Converting a Single File
+If you want to contribute or build the project locally:
 
-To convert a single FLAC file, provide the path to the file as the `<input_path>`:
-
-```shell
-flac2mp3 /path/to/your/file.flac
+1. Clone the repository:
+```Shell
+git clone https://github.com/rimaout/flac2mp3.git
 ```
 
-### Converting a Directory
-
-To convert all FLAC files in a directory, provide the path to the directory as the `<input_path>`:
-
-```shell
-flac2mp3 /path/to/your/directory
+2. Install locally:
+```Shell
+cd flac2mp3
+pip install .
 ```
 
-All FLAC files in the directory (and its subdirectories) will be converted to MP3.
-
-## Dependencies
+### Dependencies
 
 This program uses the following Python packages:
 
-- `alive_progress` for progress bars
-- `concurrent.futures` for multi-threading
-- `os` and `shutil` for file and directory operations
-- `sys`, `time`, `subprocess` for system operations
-- `argparse` for parsing the arguments from the command line
-- `mutagen.flac` for converting the flac files metadata
+**Python Packages**:
+ - alive_progress (UI/Progress bars)
+ - mutagen (Metadata handling)
 
-Note: `ffmpeg` client must be installed on the machine, see: https://ffmpeg.org/download.html to install guide.
+**System Dependencies**:
+ - ffmpeg (Core audio conversion)
 
-## Build Yourself
-
-If you want to build this project yourself, follow these steps:
-
-1. **Clone the repository**
-
-   Clone the repository to your local machine:
-
-   ```shell
-   git clone https://github.com/yourusername/flac-to-mp3-converter.git
-   ```
-2. **Install the project**
-
-   Navigate into the project directory and install the project along with its dependencies:
-
-   ```shell
-   cd flac-to-mp3-converter
-   pip install .
-   ```
+**Note:** see https://ffmpeg.org/download.html for ffmpeg to installation guide.
 
 ## License
 
