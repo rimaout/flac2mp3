@@ -40,7 +40,7 @@ def collect_args():
         
         else: 
             # if the input_path is a directory, the output_path is the input_path + "_converted"
-            args.output_path = args.input_path + "_converted" 
+            args.output_path = os.path.abspath(args.input_path) + "_converted"
 
     if os.path.isfile(args.output_path):
         parser.error("The output_path %s is not a directory!" % args.output_path)
